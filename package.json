@@ -5,7 +5,7 @@
   "main": "mcp-server.mjs",
   "type": "module",
   "scripts": {
-    "start": "node mcp-server.mjs",
+    "start": "node mcp-server.mjs --sse",
     "test": "node mcp-server.mjs --test"
   },
   "dependencies": {
