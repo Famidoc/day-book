@@ -1,0 +1,25 @@
+{
+  "name": "day-book-mcp-server",
+  "version": "1.0.0",
+  "description": "Model Context Protocol (MCP) Server for Day-Book Expense Tracker",
+  "main": "mcp-server.mjs",
+  "type": "module",
+  "scripts": {
+    "start": "node mcp-server.mjs",
+    "test": "node mcp-server.mjs --test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "cors": "^2.8.6",
+    "express": "^5.2.1"
+  },
+  "keywords": [
+    "mcp",
+    "day-book",
+    "expense-tracker",
+    "ai",
+    "gemini-spark"
+  ],
+  "author": "Antigravity",
+  "license": "MIT"
+}

@@ -1,0 +1,4 @@
+node_modules/
+.env
+day-book-local.json
+*.log

@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "day-book": {
+      "command": "node",
+      "args": [
+        "D:/antigravity/day-book/mcp-server.mjs"
+      ],
+      "env": {
+        "GAS_WEB_APP_URL": ""
+      }
+    }
+  }
+}
