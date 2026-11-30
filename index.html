@@ -2,7 +2,12 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="color-scheme" content="light dark">
+    <script>
+        (function(){try{document.querySelector('meta[name="color-scheme"]').content=localStorage.getItem('theme')??'light dark';}catch(_){}})();
+    </script>
     <title>極簡記帳 Day Book</title>
     
     <link rel="manifest" href="manifest.json">
@@ -34,9 +39,14 @@
     <!-- Google Fonts, Chart.js & JsBarcode -->
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js" integrity="sha384-tOUygabpHGzWXpKv3qJM5f9tSgU6p5f4ooCayrNDwzm3/3/CDMzgHMLQZiMMGghV" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
     <style>
+        :root {
+            color-scheme: light dark;
+            &:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+            &:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
+        }
         /* 隱藏數字輸入框的上下箭頭 */
         input[type=number]::-webkit-inner-spin-button, 
         input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
@@ -644,20 +654,27 @@
 
         // --- 主題切換 (Dark Mode) ---
         function initTheme() {
-            if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            const metaScheme = document.querySelector('meta[name="color-scheme"]');
+            const stored = localStorage.getItem('theme');
+            if (stored === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
                 document.documentElement.classList.add('dark');
+                if (metaScheme) metaScheme.content = stored || 'light dark';
             } else {
                 document.documentElement.classList.remove('dark');
+                if (metaScheme) metaScheme.content = stored || 'light dark';
             }
             updateThemeToggleUI();
         }
 
         function toggleTheme() {
+            const metaScheme = document.querySelector('meta[name="color-scheme"]');
             if (document.documentElement.classList.contains('dark')) {
                 document.documentElement.classList.remove('dark');
+                if (metaScheme) metaScheme.content = 'light';
                 localStorage.setItem('theme', 'light');
             } else {
                 document.documentElement.classList.add('dark');
+                if (metaScheme) metaScheme.content = 'dark';
                 localStorage.setItem('theme', 'dark');
             }
             updateThemeToggleUI();

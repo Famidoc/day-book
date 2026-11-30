@@ -58,10 +58,7 @@ async function fetchAllTransactions() {
   const localRecords = readLocalData();
   if (GAS_WEB_APP_URL) {
     try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 2500);
-      const res = await fetch(GAS_WEB_APP_URL, { signal: controller.signal });
-      clearTimeout(timeoutId);
+      const res = await fetch(GAS_WEB_APP_URL, { signal: AbortSignal.timeout(2500) });
       const json = await res.json();
       if (json.status === "success" && Array.isArray(json.data) && json.data.length > 0) {
         writeLocalData(json.data);
