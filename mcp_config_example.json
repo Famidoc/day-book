@@ -6,7 +6,8 @@
         "D:/antigravity/day-book/mcp-server.mjs"
       ],
       "env": {
-        "GAS_WEB_APP_URL": ""
+        "GAS_WEB_APP_URL": "",
+        "GAS_API_TOKEN": ""
       }
     }
   }

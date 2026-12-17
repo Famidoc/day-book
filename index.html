@@ -412,10 +412,10 @@
         </div>
 
         <!-- 連線設定 Modal -->
-        <div id="setup-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[110] hidden flex-col justify-center items-center px-4">
+        <div id="setup-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[110] hidden flex-col justify-center items-center px-4" role="dialog" aria-modal="true" aria-labelledby="setup-modal-title">
             <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-[2rem] shadow-2xl p-8 transform transition-transform duration-300 scale-95 relative" id="setup-modal-content">
-                <!-- 關閉設定按鈕 (只有已設定 API 時顯示) -->
-                <button id="close-setup-btn" onclick="closeSetupModal()" class="absolute right-6 top-6 p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 bg-slate-50 dark:bg-slate-800 rounded-full transition-all hidden">
+                <!-- 關閉設定按鈕 (只有已設定 API 與 Token 時顯示) -->
+                <button type="button" id="close-setup-btn" onclick="closeSetupModal()" aria-label="關閉系統設定" class="absolute right-6 top-6 p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 bg-slate-50 dark:bg-slate-800 rounded-full transition-all hidden">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
                 
@@ -423,27 +423,38 @@
                     <div class="w-16 h-16 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 rounded-2xl flex items-center justify-center mx-auto mb-4">
                         <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                     </div>
-                    <h3 class="text-xl font-bold text-slate-850 dark:text-slate-100">系統設定</h3>
+                    <h3 id="setup-modal-title" class="text-xl font-bold text-slate-850 dark:text-slate-100">系統設定</h3>
                 </div>
                 
-                <div class="space-y-5">
+                <form id="setup-form" class="space-y-4" novalidate aria-labelledby="setup-modal-title">
                     <div>
-                        <span class="block text-xs font-bold text-slate-400 dark:text-slate-500 mb-2 uppercase tracking-wider">1. 連結您的雲端資料庫</span>
-                        <input type="text" id="user-api-input" class="w-full px-5 py-3.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:bg-white dark:focus:bg-slate-850 focus:ring-2 focus:ring-indigo-500 outline-none transition-all text-slate-850 dark:text-slate-200 text-sm font-medium" placeholder="https://script.google.com/macros/s/...">
-                        <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-1">請貼上部署 Google Apps Script 後取得的「網頁應用程式網址」</p>
+                        <label for="user-api-input" class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">1. 連結您的雲端資料庫 <span aria-hidden="true" class="text-rose-500">*</span></label>
+                        <input type="url" id="user-api-input" name="api_url" inputmode="url" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" aria-describedby="user-api-help" required class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:bg-white dark:focus:bg-slate-850 focus:ring-2 focus:ring-indigo-500 outline-none transition-all text-slate-850 dark:text-slate-200 text-base sm:text-sm font-medium" placeholder="https://script.google.com/macros/s/...">
+                        <p id="user-api-help" class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">請貼上部署 Google Apps Script 後取得的「網頁應用程式網址」</p>
+                    </div>
+
+                    <div>
+                        <label for="user-token-input" class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">2. 雲端存取密鑰 (API_TOKEN) <span aria-hidden="true" class="text-rose-500">*</span></label>
+                        <div class="relative flex items-center">
+                            <input type="password" id="user-token-input" name="api_token" autocomplete="current-password" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" aria-describedby="user-token-help" required class="w-full pl-4 pr-16 py-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:bg-white dark:focus:bg-slate-850 focus:ring-2 focus:ring-indigo-500 outline-none transition-all text-slate-850 dark:text-slate-200 text-base sm:text-sm font-medium" placeholder="貼上 API_TOKEN">
+                            <button type="button" id="toggle-token-btn" onclick="toggleTokenVisibility()" aria-pressed="false" aria-label="顯示密鑰" class="absolute right-2 px-2.5 py-1.5 text-xs font-bold text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400 bg-white dark:bg-slate-700 rounded-lg border border-slate-200 dark:border-slate-600 transition-all">顯示</button>
+                        </div>
+                        <p id="user-token-help" class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">請貼上 Google Apps Script 指令碼屬性中的 API_TOKEN（僅存於本裝置瀏覽器）</p>
                     </div>
                     
                     <div>
-                        <span class="block text-xs font-bold text-slate-400 dark:text-slate-500 mb-2 uppercase tracking-wider">2. 電子發票載具條碼 (選填)</span>
-                        <input type="text" id="user-carrier-input" class="w-full px-5 py-3.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:bg-white dark:focus:bg-slate-850 focus:ring-2 focus:ring-indigo-500 outline-none transition-all text-slate-850 dark:text-slate-200 text-sm font-medium" placeholder="例如: /ABC1234">
-                        <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-1">首字元需為斜線 「/」，總長度為 8 碼半形大寫英數字</p>
+                        <label for="user-carrier-input" class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">3. 電子發票載具條碼 (選填)</label>
+                        <input type="text" id="user-carrier-input" name="carrier_code" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" aria-describedby="user-carrier-help" class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:bg-white dark:focus:bg-slate-850 focus:ring-2 focus:ring-indigo-500 outline-none transition-all text-slate-850 dark:text-slate-200 text-base sm:text-sm font-medium" placeholder="例如: /ABC1234">
+                        <p id="user-carrier-help" class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">首字元需為斜線 「/」，總長度為 8 碼半形大寫英數字</p>
                     </div>
+
+                    <div id="setup-error" role="alert" aria-live="assertive" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-xs font-bold text-rose-600 dark:text-rose-400"></div>
                     
-                    <div class="pt-2 space-y-3">
-                        <button onclick="saveApiUrl()" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white text-base font-bold rounded-xl shadow-md transition-all">儲存並開始使用</button>
-                        <button onclick="resetApiUrl()" class="w-full py-2.5 text-slate-400 hover:text-red-500 dark:text-slate-500 dark:hover:text-red-400 text-xs font-bold transition-all">清除設定 (重置 App)</button>
+                    <div class="pt-2 space-y-2.5">
+                        <button type="submit" id="save-setup-btn" class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-base font-bold rounded-xl shadow-md transition-all">驗證並儲存設定</button>
+                        <button type="button" onclick="resetApiUrl()" class="w-full py-2 text-slate-400 hover:text-red-500 dark:text-slate-500 dark:hover:text-red-400 text-xs font-bold transition-all">清除設定 (重置 App)</button>
                     </div>
-                </div>
+                </form>
             </div>
         </div>
 
@@ -565,8 +576,9 @@
 
         // --- 全局狀態 ---
         let API_URL = localStorage.getItem('user_api_url') || '';
+        let API_TOKEN = localStorage.getItem('user_api_token') || '';
         let CARRIER_CODE = localStorage.getItem('user_carrier_code') || '';
-        const REQUIRED_BACKEND_VERSION = "1.0.0";
+        const REQUIRED_BACKEND_VERSION = "1.1.0";
         let records = JSON.parse(localStorage.getItem('records_cache')) || [];
         let pendingSync = JSON.parse(localStorage.getItem('pending_sync_queue')) || [];
         let isSyncing = false;
@@ -578,6 +590,15 @@
         // 圖表實體
         let doughnutChart = null;
         let trendChart = null;
+
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
 
         // Loader 控制
         function showLoader() { document.getElementById('global-loader').classList.remove('hidden'); }
@@ -697,12 +718,53 @@
         }
 
         // --- 連線設定 Modal ---
-        function openSetupModal() {
+        function toggleTokenVisibility() {
+            const input = document.getElementById('user-token-input');
+            const btn = document.getElementById('toggle-token-btn');
+            if (!input || !btn) return;
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            btn.setAttribute('aria-pressed', String(isHidden));
+            btn.setAttribute('aria-label', isHidden ? '隱藏密鑰' : '顯示密鑰');
+            btn.textContent = isHidden ? '隱藏' : '顯示';
+        }
+
+        function setSetupError(message, focusField = null) {
+            const errEl = document.getElementById('setup-error');
+            if (!errEl) return;
+            if (message) {
+                errEl.textContent = message;
+                errEl.classList.remove('hidden');
+                if (focusField) {
+                    focusField.setAttribute('aria-invalid', 'true');
+                    focusField.focus();
+                }
+            } else {
+                errEl.textContent = '';
+                errEl.classList.add('hidden');
+                ['user-api-input', 'user-token-input', 'user-carrier-input'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.removeAttribute('aria-invalid');
+                });
+            }
+        }
+
+        function openSetupModal(errorMsg = '') {
             document.getElementById('user-api-input').value = API_URL;
+            const tokenInput = document.getElementById('user-token-input');
+            tokenInput.value = API_TOKEN;
+            tokenInput.type = 'password';
+            const toggleBtn = document.getElementById('toggle-token-btn');
+            if (toggleBtn) {
+                toggleBtn.setAttribute('aria-pressed', 'false');
+                toggleBtn.setAttribute('aria-label', '顯示密鑰');
+                toggleBtn.textContent = '顯示';
+            }
             document.getElementById('user-carrier-input').value = CARRIER_CODE;
+            setSetupError(errorMsg, errorMsg ? tokenInput : null);
             
             const closeBtn = document.getElementById('close-setup-btn');
-            if (API_URL) {
+            if (API_URL && API_TOKEN) {
                 closeBtn.classList.remove('hidden');
             } else {
                 closeBtn.classList.add('hidden');
@@ -717,7 +779,7 @@
         }
 
         function closeSetupModal() {
-            if (!API_URL) return; // 強制設定 API_URL
+            if (!API_URL || !API_TOKEN) return; // 強制設定 API_URL 與 API_TOKEN
             const modalContent = document.getElementById('setup-modal-content');
             modalContent.classList.remove('scale-100');
             modalContent.classList.add('scale-95');
@@ -727,36 +789,90 @@
             }, 300);
         }
 
-        function saveApiUrl() {
-            const inputUrl = document.getElementById('user-api-input').value.trim();
-            const inputCarrier = document.getElementById('user-carrier-input').value.trim();
+        async function saveApiUrl(e) {
+            if (e) e.preventDefault();
+            const urlInput = document.getElementById('user-api-input');
+            const tokenInput = document.getElementById('user-token-input');
+            const carrierInput = document.getElementById('user-carrier-input');
+            const saveBtn = document.getElementById('save-setup-btn');
 
-            if(!inputUrl.startsWith('https://script.google.com/')) {
-                alert('請輸入正確的 Google Apps Script 網址！');
+            const inputUrl = urlInput.value.trim();
+            const inputToken = tokenInput.value.trim();
+            const inputCarrier = carrierInput.value.trim();
+
+            setSetupError('');
+
+            if (!inputUrl.startsWith('https://script.google.com/')) {
+                setSetupError('請輸入正確的 Google Apps Script 網址！', urlInput);
+                return;
+            }
+
+            if (!inputToken) {
+                setSetupError('請輸入雲端存取密鑰 (API_TOKEN)！', tokenInput);
                 return;
             }
             
             // 驗證載具格式 (如果填寫了)
             if (inputCarrier && !/^\/[A-Z0-9.+-]{7}$/.test(inputCarrier)) {
-                alert('載具格式錯誤！應為 / 加上 7 碼大寫英數字或符號。');
+                setSetupError('載具格式錯誤！應為 / 加上 7 碼大寫英數字或符號。', carrierInput);
                 return;
             }
 
-            API_URL = inputUrl;
-            localStorage.setItem('user_api_url', API_URL);
+            saveBtn.disabled = true;
+            const originalLabel = saveBtn.textContent;
+            saveBtn.textContent = '驗證中...';
 
-            CARRIER_CODE = inputCarrier;
-            localStorage.setItem('user_carrier_code', CARRIER_CODE);
+            try {
+                const response = await fetch(inputUrl, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'verifyToken', token: inputToken })
+                });
+                const result = await response.json();
 
-            document.getElementById('setup-modal').classList.remove('flex');
-            document.getElementById('setup-modal').classList.add('hidden');
-            loadDataFromCloud();
-            showToast('設定已儲存！');
+                if (result.status !== 'success') {
+                    setSetupError(result.message || 'API 密鑰驗證失敗，請確認後重試。', tokenInput);
+                    return;
+                }
+
+                API_URL = inputUrl;
+                API_TOKEN = inputToken;
+                CARRIER_CODE = inputCarrier;
+                localStorage.setItem('user_api_url', API_URL);
+                localStorage.setItem('user_api_token', API_TOKEN);
+                localStorage.setItem('user_carrier_code', CARRIER_CODE);
+
+                document.getElementById('setup-modal').classList.remove('flex');
+                document.getElementById('setup-modal').classList.add('hidden');
+                loadDataFromCloud();
+                showToast('驗證成功，設定已儲存！');
+            } catch (err) {
+                console.error('驗證設定時發生錯誤：', err);
+                setSetupError('無法連線至雲端資料庫，請確認網址與網路狀態。', urlInput);
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.textContent = originalLabel;
+            }
         }
 
+        document.getElementById('setup-form').addEventListener('submit', saveApiUrl);
+        ['user-api-input', 'user-token-input', 'user-carrier-input'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('input', () => {
+                    el.removeAttribute('aria-invalid');
+                    const errEl = document.getElementById('setup-error');
+                    if (errEl && !errEl.classList.contains('hidden')) {
+                        errEl.textContent = '';
+                        errEl.classList.add('hidden');
+                    }
+                });
+            }
+        });
+
         function resetApiUrl() {
-            if(confirm('確定要清除設定嗎？這將清空快取資料，您需要重新輸入 API 網址。')) {
+            if(confirm('確定要清除設定嗎？這將清空快取資料，您需要重新輸入 API 網址與密鑰。')) {
                 localStorage.removeItem('user_api_url');
+                localStorage.removeItem('user_api_token');
                 localStorage.removeItem('user_carrier_code');
                 localStorage.removeItem('records_cache');
                 localStorage.removeItem('pending_sync_queue');
@@ -843,10 +959,11 @@
             const statusEl = document.getElementById('sync-status');
             if (!statusEl) return;
             
-            if (!API_URL) {
+            if (!API_URL || !API_TOKEN) {
+                const label = !API_URL ? '未連接' : '需驗證';
                 statusEl.innerHTML = `
                     <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 dark:bg-rose-950/30 dark:text-rose-400 border border-rose-100 dark:border-rose-900/40 whitespace-nowrap">
-                        <span class="w-1.5 h-1.5 mr-1.5 rounded-full bg-rose-500 animate-pulse"></span>未連接
+                        <span class="w-1.5 h-1.5 mr-1.5 rounded-full bg-rose-500 animate-pulse"></span>${label}
                     </span>`;
                 return;
             }
@@ -890,7 +1007,7 @@
                 updateSyncStatusUI();
                 return;
             }
-            if (!navigator.onLine || !API_URL) {
+            if (!navigator.onLine || !API_URL || !API_TOKEN) {
                 updateSyncStatusUI();
                 return;
             }
@@ -902,7 +1019,7 @@
             try {
                 const response = await fetch(API_URL, {
                     method: 'POST',
-                    body: JSON.stringify(task)
+                    body: JSON.stringify({ ...task, token: API_TOKEN })
                 });
                 const result = await response.json();
                 
@@ -913,6 +1030,10 @@
                     console.error('後端拒絕同步請求：', result.message);
                     isSyncing = false;
                     updateSyncStatusUI();
+                    if (result.code === 403 || result.code === 503) {
+                        showToast('雲端密鑰無效，請更新設定');
+                        openSetupModal(result.message || '雲端密鑰驗證失敗，請重新輸入 API_TOKEN');
+                    }
                     return; // 終止同步流程以防資料混亂
                 }
             } catch (error) {
@@ -929,8 +1050,10 @@
 
         // --- 從雲端拉取資料 ---
         async function loadDataFromCloud() {
-            if (!API_URL) {
-                openSetupModal();
+            if (!API_URL || !API_TOKEN) {
+                hideLoader();
+                updateSyncStatusUI();
+                openSetupModal(API_URL && !API_TOKEN ? '系統已升級安全驗證，請輸入 API_TOKEN 解鎖雲端資料' : '');
                 return;
             }
 
@@ -942,7 +1065,10 @@
             }
 
             try {
-                const response = await fetch(API_URL);
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'list', token: API_TOKEN })
+                });
                 const result = await response.json();
                 
                 if (result.status === 'success') {
@@ -960,6 +1086,9 @@
                         console.log('本地有尚未同步的項目，暫不覆蓋快取。啟動同步程序...');
                         syncQueue();
                     }
+                } else if (result.code === 403 || result.code === 503) {
+                    console.error('雲端驗證失敗：', result.message);
+                    openSetupModal(result.message || '雲端密鑰驗證失敗，請重新輸入 API_TOKEN');
                 } else {
                     console.error('拉取資料失敗，可能是設定不正確');
                     if (records.length === 0) {
@@ -1127,25 +1256,29 @@
             const sign = isInc ? '+' : '-';
             const colorClass = categoryColors[r.category] || 'bg-indigo-100 text-indigo-650';
             const amountColor = isInc ? 'text-emerald-500' : 'text-slate-800 dark:text-slate-100';
-            const typeLabel = isInc ? '收入' : '支出';
-            const shortDate = r.dateVal.substring(5);
+            const shortDate = escapeHTML((r.dateVal || '').substring(5));
 
-            const dispCategory = categoryEmojis[r.category] || r.category;
+            const safeCategory = escapeHTML(r.category);
+            const dispCategory = escapeHTML(categoryEmojis[r.category] || r.category);
+            const safePayment = escapeHTML(r.paymentMethod);
+            const safeNote = r.note ? escapeHTML(r.note) : '';
+            const safeId = escapeHTML(r.id);
+            const amountText = Number(r.amount || 0).toLocaleString();
 
             return `
-                <li onclick="openEditModal('${r.id}')" class="cursor-pointer flex items-center justify-between p-4.5 bg-slate-50/70 dark:bg-slate-800/40 rounded-2xl hover:bg-slate-100/30 dark:hover:bg-slate-800/80 hover:scale-[1.01] active:scale-[0.99] border border-slate-100 dark:border-slate-800/60 shadow-sm transition-all duration-200">
+                <li onclick="openEditModal('${safeId}')" class="cursor-pointer flex items-center justify-between p-4.5 bg-slate-50/70 dark:bg-slate-800/40 rounded-2xl hover:bg-slate-100/30 dark:hover:bg-slate-800/80 hover:scale-[1.01] active:scale-[0.99] border border-slate-100 dark:border-slate-800/60 shadow-sm transition-all duration-200">
                     <div class="flex items-center space-x-3.5">
-                        <div class="w-12 h-12 rounded-xl flex items-center justify-center text-sm font-black ${colorClass} shadow-sm">${r.category}</div>
+                        <div class="w-12 h-12 rounded-xl flex items-center justify-center text-sm font-black ${colorClass} shadow-sm">${safeCategory}</div>
                         <div class="flex flex-col">
                             <span class="text-base font-extrabold text-slate-800 dark:text-slate-200">${dispCategory}</span>
                             <div class="flex items-center flex-wrap gap-2 mt-1.5">
                                 <span class="text-[10px] bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-slate-500 dark:text-slate-400 px-2 py-0.5 rounded font-bold shadow-sm">${shortDate}</span>
-                                <span class="text-[10px] bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100/50 dark:border-indigo-900/50 text-indigo-600 dark:text-indigo-400 px-2 py-0.5 rounded font-bold shadow-sm">${r.paymentMethod}</span>
-                                ${r.note ? `<span class="text-xs text-slate-500 dark:text-slate-400 line-clamp-1 font-medium ml-0.5 max-w-[12rem]">${r.note}</span>` : ''}
+                                <span class="text-[10px] bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100/50 dark:border-indigo-900/50 text-indigo-600 dark:text-indigo-400 px-2 py-0.5 rounded font-bold shadow-sm">${safePayment}</span>
+                                ${safeNote ? `<span class="text-xs text-slate-500 dark:text-slate-400 line-clamp-1 font-medium ml-0.5 max-w-[12rem]">${safeNote}</span>` : ''}
                             </div>
                         </div>
                     </div>
-                    <div class="text-xl font-black ${amountColor} tracking-tight">${sign}$${r.amount.toLocaleString()}</div>
+                    <div class="text-xl font-black ${amountColor} tracking-tight">${sign}$${amountText}</div>
                 </li>
             `;
         }

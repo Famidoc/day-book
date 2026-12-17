@@ -13,7 +13,8 @@ import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const LOCAL_DB_PATH = path.join(__dirname, "day-book-local.json");
-const GAS_WEB_APP_URL = process.env.GAS_WEB_APP_URL || "https://script.google.com/macros/s/AKfycbx67Tzf_7N3eg4nYTAcOMb6s4v28cMS1qeKJTCXUxW2qAPRfR8E2gN1gA-j1FFmaJOxjw/exec";
+const GAS_WEB_APP_URL = (process.env.GAS_WEB_APP_URL || "").trim();
+const GAS_API_TOKEN = (process.env.GAS_API_TOKEN || "").trim();
 const PORT = process.env.PORT || 3000;
 
 function readLocalData() {
@@ -56,13 +57,21 @@ function writeLocalData(data) {
 
 async function fetchAllTransactions() {
   const localRecords = readLocalData();
-  if (GAS_WEB_APP_URL) {
+  if (GAS_WEB_APP_URL && GAS_API_TOKEN) {
     try {
-      const res = await fetch(GAS_WEB_APP_URL, { signal: AbortSignal.timeout(2500) });
+      const res = await fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "list", token: GAS_API_TOKEN }),
+        signal: AbortSignal.timeout(2500)
+      });
       const json = await res.json();
       if (json.status === "success" && Array.isArray(json.data) && json.data.length > 0) {
         writeLocalData(json.data);
         return json.data;
+      }
+      if (json.code === 403 || json.code === 503) {
+        console.warn("[MCP 雲端驗證失敗]", json.message);
       }
     } catch (err) {
       console.log("[MCP 高速查詢] 觸發 2.5s 超時保護，採用即時快取資料庫:", err.message);
@@ -88,16 +97,28 @@ async function addTransactionRecord(record) {
   writeLocalData(localData);
 
   // 2. 在背景非同步發送給 Google Sheets API (不阻斷 Spark 對話)
-  if (GAS_WEB_APP_URL) {
+  const hasCloud = Boolean(GAS_WEB_APP_URL && GAS_API_TOKEN);
+  if (hasCloud) {
     fetch(GAS_WEB_APP_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "add", record: newRecord })
-    }).catch(err => console.error("[MCP 背景雲端同步失敗]", err.message));
+      body: JSON.stringify({ action: "add", token: GAS_API_TOKEN, record: newRecord })
+    })
+      .then(res => res.json())
+      .then(json => {
+        if (json.status !== "success") {
+          console.error("[MCP 背景雲端同步被拒]", json.message || json.code);
+        }
+      })
+      .catch(err => console.error("[MCP 背景雲端同步失敗]", err.message));
   }
 
   // 3. 0.1 秒秒速回傳結果給 Spark！
-  return { success: true, mode: "雲端背景實時同步中", record: newRecord };
+  return {
+    success: true,
+    mode: hasCloud ? "雲端背景實時同步中" : "僅本機紀錄（未設定 GAS_WEB_APP_URL / GAS_API_TOKEN）",
+    record: newRecord
+  };
 }
 
 const TOOLS_DEFINITIONS = [
