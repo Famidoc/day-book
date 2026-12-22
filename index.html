@@ -459,16 +459,16 @@
         </div>
 
         <!-- 手機載具 Modal -->
-        <div id="barcode-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[120] hidden flex-col justify-center items-center px-4">
+        <div id="barcode-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[120] hidden flex-col justify-center items-center px-4" role="dialog" aria-modal="true" aria-labelledby="barcode-modal-title">
             <div class="absolute inset-0" onclick="closeBarcodeModal()"></div>
             <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-[2.5rem] shadow-2xl p-6 relative transform transition-transform duration-300 scale-95" id="barcode-modal-content">
                 <div class="text-center relative">
                     <!-- 關閉按鈕 -->
-                    <button onclick="closeBarcodeModal()" class="absolute right-0 top-0 p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 bg-slate-50 dark:bg-slate-800 rounded-full transition-all">
+                    <button type="button" aria-label="關閉電子發票載具" onclick="closeBarcodeModal()" class="absolute right-0 top-0 z-10 p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 bg-slate-50 dark:bg-slate-800 rounded-full transition-all">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
                     
-                    <h3 class="text-lg font-black text-slate-850 dark:text-slate-100 mt-2 mb-6">電子發票載具</h3>
+                    <h3 id="barcode-modal-title" class="text-lg font-black text-slate-850 dark:text-slate-100 mt-2 mb-6">電子發票載具</h3>
                     
                     <!-- 載具卡片 (黑白色高對比，方便掃描槍) -->
                     <div class="bg-white p-6 rounded-[2rem] border-2 border-slate-100 dark:border-slate-800 flex flex-col items-center justify-center shadow-inner mb-6">
@@ -478,7 +478,7 @@
                     <!-- 載具文字與複製按鈕 -->
                     <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-800/50 px-4 py-3 rounded-2xl border border-slate-100 dark:border-slate-800">
                         <span id="barcode-text" class="text-base font-black tracking-widest text-slate-850 dark:text-slate-200 select-all">/ABC1234</span>
-                        <button onclick="copyBarcode()" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 flex items-center gap-1 bg-white dark:bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-100 dark:border-slate-700 shadow-sm active:scale-95 transition-all">
+                        <button type="button" onclick="copyBarcode()" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 flex items-center gap-1 bg-white dark:bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-100 dark:border-slate-700 shadow-sm active:scale-95 transition-all">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 002 2h2a2 2 0 002-2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
                             複製
                         </button>
@@ -881,6 +881,8 @@
         }
 
         // --- 手機載具 Modal 邏輯 ---
+        let barcodeCloseTimer = null;
+
         function openBarcodeModal() {
             if (!CARRIER_CODE) {
                 alert('您尚未設定發票載具，請先在「系統設定」中輸入您的載具。');
@@ -892,6 +894,12 @@
             
             const barcodeModal = document.getElementById('barcode-modal');
             const barcodeContent = document.getElementById('barcode-modal-content');
+            if (!barcodeModal || !barcodeContent) return;
+
+            if (barcodeCloseTimer) {
+                clearTimeout(barcodeCloseTimer);
+                barcodeCloseTimer = null;
+            }
             
             barcodeModal.classList.remove('hidden');
             barcodeModal.classList.add('flex');
@@ -918,14 +926,32 @@
         }
 
         function closeBarcodeModal() {
+            const barcodeModal = document.getElementById('barcode-modal');
             const barcodeContent = document.getElementById('barcode-modal-content');
+            if (!barcodeModal || !barcodeContent) return;
+
+            if (barcodeCloseTimer) {
+                clearTimeout(barcodeCloseTimer);
+                barcodeCloseTimer = null;
+            }
+
             barcodeContent.classList.remove('scale-100');
             barcodeContent.classList.add('scale-95');
-            setTimeout(() => {
+            barcodeCloseTimer = setTimeout(() => {
                 barcodeModal.classList.add('hidden');
                 barcodeModal.classList.remove('flex');
+                barcodeCloseTimer = null;
             }, 300);
         }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const barcodeModal = document.getElementById('barcode-modal');
+                if (barcodeModal && !barcodeModal.classList.contains('hidden')) {
+                    closeBarcodeModal();
+                }
+            }
+        });
 
         function copyBarcode() {
             navigator.clipboard.writeText(CARRIER_CODE).then(() => {
